@@ -1,0 +1,47 @@
+<div class="container">
+  <div class="card card-body mb-4">
+    <h5 class="card-title mb-3">Nuevo destino</h5>
+    <div class="row g-2">
+      <div class="col-md-5">
+        <input
+          #nombreInput
+          type="text"
+          class="form-control"
+          placeholder="Nombre del destino (ej. Tokio)"
+        />
+      </div>
+      <div class="col-md-5">
+        <input
+          #urlInput
+          type="text"
+          class="form-control"
+          placeholder="URL de imagen (opcional)"
+        />
+      </div>
+      <div class="col-md-2 d-grid">
+        <button
+          type="button"
+          class="btn btn-success"
+          (click)="guardar(nombreInput.value, urlInput.value)"
+        >
+          Guardar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  @if (destinoSeleccionado) {
+    <div class="alert alert-info" role="alert">
+      Destino seleccionado: <strong>{{ destinoSeleccionado.nombre }}</strong>
+    </div>
+  }
+
+  <ul class="list-unstyled row">
+    <li *ngFor="let d of destinos; let i = index" class="col-md-4 mb-3">
+      <app-destino-viaje
+        [destino]="d"
+        (clicked)="elegido($event)"
+      ></app-destino-viaje>
+    </li>
+  </ul>
+</div>
