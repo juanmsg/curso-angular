@@ -1,38 +1,52 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { Store } from '@ngrx/store';
+import { Observable } from 'rxjs';
 import { DestinoViajeComponent } from '../destino-viaje/destino-viaje';
+import { DestinoForm } from '../destino-form/destino-form';
 import { DestinoViaje as DestinoViajeModel } from '../models/destino-viaje.model';
+import {
+  agregarDestino,
+  eliminarDestino,
+  resetearVotos,
+  votarNegativo,
+  votarPositivo
+} from '../store/destinos.actions';
+import { DestinosState } from '../store/destinos.reducer';
 
 @Component({
   selector: 'app-lista-destinos',
   standalone: true,
-  imports: [CommonModule, DestinoViajeComponent],
+  imports: [CommonModule, DestinoViajeComponent, DestinoForm],
   templateUrl: './lista-destinos.html',
   styleUrl: './lista-destinos.css'
 })
 export class ListaDestinos {
-  destinos: DestinoViajeModel[];
+  private store = inject(Store<{ destinos: DestinosState }>);
+
+  destinos$: Observable<DestinoViajeModel[]> = this.store.select(
+    (state) => state.destinos.items
+  );
   destinoSeleccionado: DestinoViajeModel | null = null;
 
-  constructor() {
-    this.destinos = [
-      new DestinoViajeModel('Bariloche', 'https://picsum.photos/seed/bariloche/600/400'),
-      new DestinoViajeModel('Buenos Aires', 'https://picsum.photos/seed/buenosaires/600/400'),
-      new DestinoViajeModel('Barcelona', 'https://picsum.photos/seed/barcelona/600/400'),
-      new DestinoViajeModel('Lima', 'https://picsum.photos/seed/lima/600/400')
-    ];
+  agregado(d: DestinoViajeModel): void {
+    this.store.dispatch(agregarDestino({ destino: d }));
   }
 
-  guardar(nombre: string, url: string): boolean {
-    const nombreLimpio = nombre.trim();
-    const urlLimpia = url.trim() || `https://picsum.photos/seed/${encodeURIComponent(nombreLimpio)}/600/400`;
+  borrar(indice: number): void {
+    this.store.dispatch(eliminarDestino({ indice }));
+  }
 
-    if (!nombreLimpio) {
-      return false;
-    }
+  votarMas(indice: number): void {
+    this.store.dispatch(votarPositivo({ indice }));
+  }
 
-    this.destinos.push(new DestinoViajeModel(nombreLimpio, urlLimpia));
-    return false;
+  votarMenos(indice: number): void {
+    this.store.dispatch(votarNegativo({ indice }));
+  }
+
+  resetVotos(): void {
+    this.store.dispatch(resetearVotos());
   }
 
   elegido(d: DestinoViajeModel): void {

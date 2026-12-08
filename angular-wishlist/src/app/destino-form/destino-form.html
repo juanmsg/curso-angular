@@ -1,0 +1,60 @@
+<div class="card card-body mb-4">
+  <h5 class="card-title mb-3">Nuevo destino</h5>
+  <form [formGroup]="fg" (ngSubmit)="guardar()">
+    <div class="row g-2">
+      <div class="col-md-5 position-relative">
+        <input
+          #nombreInput
+          type="text"
+          class="form-control"
+          formControlName="nombre"
+          placeholder="Nombre del destino (ej. Tokio)"
+        />
+        <ul
+          *ngIf="sugerencias.length > 0"
+          class="list-group mt-1"
+        >
+          <li
+            *ngFor="let sug of sugerencias"
+            class="list-group-item list-group-item-action py-1 small"
+            style="cursor: pointer;"
+            (click)="seleccionarSugerencia(sug)"
+          >
+            {{ sug }}
+          </li>
+        </ul>
+        <div
+          *ngIf="fg.get('nombre')?.hasError('required') && (fg.get('nombre')?.touched || fg.get('nombre')?.dirty)"
+          class="text-danger small mt-1"
+        >
+          El nombre del destino es requerido.
+        </div>
+        <div
+          *ngIf="fg.get('nombre')?.hasError('longitudMinima') && (fg.get('nombre')?.touched || fg.get('nombre')?.dirty)"
+          class="text-danger small mt-1"
+        >
+          El nombre debe tener al menos {{ fg.get('nombre')?.getError('longitudMinima')?.requiredLength }} caracteres.
+        </div>
+      </div>
+      <div class="col-md-5">
+        <input
+          type="text"
+          class="form-control"
+          formControlName="url"
+          placeholder="URL de imagen"
+        />
+        <div
+          *ngIf="fg.get('url')?.hasError('required') && (fg.get('url')?.touched || fg.get('url')?.dirty)"
+          class="text-danger small mt-1"
+        >
+          La URL de imagen es requerida.
+        </div>
+      </div>
+      <div class="col-md-2 d-grid">
+        <button *ngIf="fg.valid" type="submit" class="btn btn-success">
+          Guardar
+        </button>
+      </div>
+    </div>
+  </form>
+</div>

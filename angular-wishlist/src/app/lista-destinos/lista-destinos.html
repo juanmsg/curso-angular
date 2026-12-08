@@ -1,34 +1,5 @@
 <div class="container">
-  <div class="card card-body mb-4">
-    <h5 class="card-title mb-3">Nuevo destino</h5>
-    <div class="row g-2">
-      <div class="col-md-5">
-        <input
-          #nombreInput
-          type="text"
-          class="form-control"
-          placeholder="Nombre del destino (ej. Tokio)"
-        />
-      </div>
-      <div class="col-md-5">
-        <input
-          #urlInput
-          type="text"
-          class="form-control"
-          placeholder="URL de imagen (opcional)"
-        />
-      </div>
-      <div class="col-md-2 d-grid">
-        <button
-          type="button"
-          class="btn btn-success"
-          (click)="guardar(nombreInput.value, urlInput.value)"
-        >
-          Guardar
-        </button>
-      </div>
-    </div>
-  </div>
+  <app-destino-form (onItemAdded)="agregado($event)"></app-destino-form>
 
   @if (destinoSeleccionado) {
     <div class="alert alert-info" role="alert">
@@ -36,12 +7,59 @@
     </div>
   }
 
-  <ul class="list-unstyled row">
-    <li *ngFor="let d of destinos; let i = index" class="col-md-4 mb-3">
-      <app-destino-viaje
-        [destino]="d"
-        (clicked)="elegido($event)"
-      ></app-destino-viaje>
-    </li>
-  </ul>
+  <ng-container *ngIf="destinos$ | async as destinos">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+      <p *ngIf="destinos.length > 0" class="text-muted small mb-0">
+        Total de destinos en la lista: <strong>{{ destinos.length }}</strong>
+      </p>
+      <button
+        *ngIf="destinos.length > 0"
+        type="button"
+        class="btn btn-sm btn-outline-secondary"
+        (click)="resetVotos()"
+      >
+        Resetear votos
+      </button>
+    </div>
+
+    <ul class="list-unstyled row">
+      <li *ngFor="let d of destinos; let i = index" class="col-md-4 mb-3">
+        <div class="d-flex justify-content-between align-items-center mb-1">
+          <span class="badge bg-secondary">#{{ i + 1 }} (índice {{ i }})</span>
+          <div class="d-flex align-items-center gap-1">
+            <button
+              type="button"
+              class="btn btn-sm btn-outline-success py-0 px-2"
+              (click)="votarMas(i)"
+            >
+              +1
+            </button>
+            <span class="badge bg-primary">Votos: {{ d.votos }}</span>
+            <button
+              type="button"
+              class="btn btn-sm btn-outline-warning py-0 px-2"
+              (click)="votarMenos(i)"
+            >
+              -1
+            </button>
+            <button
+              type="button"
+              class="btn btn-sm btn-outline-danger py-0 px-2"
+              (click)="borrar(i)"
+            >
+              Eliminar
+            </button>
+          </div>
+        </div>
+        <app-destino-viaje
+          [destino]="d"
+          (clicked)="elegido($event)"
+        ></app-destino-viaje>
+      </li>
+    </ul>
+  </ng-container>
+
+  <div class="mt-3 small text-muted">
+    Ejemplo de interpolación literal: <span ngNonBindable>{{ destino.nombre }}</span>
+  </div>
 </div>

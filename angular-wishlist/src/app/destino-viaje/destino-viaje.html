@@ -4,5 +4,11 @@
     <h5 class="card-title">{{ destino.nombre }}</h5>
     <p class="card-text">Destino en tu lista de deseos.</p>
     <a href="#" class="btn btn-primary btn-sm" (click)="ir()">Ver más</a>
+
+    <div [ngSwitch]="destino.nombre" class="mt-2">
+      <span *ngSwitchCase="'Bariloche'" class="badge bg-primary">Nieve y lagos</span>
+      <span *ngSwitchCase="'Barcelona'" class="badge bg-warning text-dark">Arquitectura y playa</span>
+      <span *ngSwitchDefault class="badge bg-light text-dark border">Destino recomendado</span>
+    </div>
   </div>
 </div>

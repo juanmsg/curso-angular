@@ -1,10 +1,11 @@
 import { Component, HostBinding, Input, Output, EventEmitter } from '@angular/core';
+import { CommonModule } from '@angular/common';
 import { DestinoViaje } from '../models/destino-viaje.model';
 
 @Component({
   selector: 'app-destino-viaje',
   standalone: true,
-  imports: [],
+  imports: [CommonModule],
   templateUrl: './destino-viaje.html',
   styleUrl: './destino-viaje.css'
 })

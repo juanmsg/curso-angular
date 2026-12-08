@@ -1,7 +1,10 @@
 <div class="container content">
   <div class="row">
     <h1>{{ title() }}</h1>
+    <nav>
+      <a [routerLink]="['/destinos']">Destinos</a>
+    </nav>
   </div>
 
-  <app-lista-destinos></app-lista-destinos>
+  <router-outlet></router-outlet>
 </div>

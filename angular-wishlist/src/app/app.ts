@@ -1,11 +1,11 @@
 import { Component, signal } from '@angular/core';
-import { ListaDestinos } from './lista-destinos/lista-destinos';
+import { RouterLink, RouterOutlet } from '@angular/router';
 
 @Component({
-  imports: [ListaDestinos],
   selector: 'app-root',
+  imports: [RouterLink, RouterOutlet],
   styleUrl: './app.css',
-  templateUrl: './app.html',
+  templateUrl: './app.html'
 })
 export class App {
   protected readonly title = signal('angular-wishlist');
