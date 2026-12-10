@@ -1,7 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Store } from '@ngrx/store';
-import { Observable } from 'rxjs';
+import { Observable, catchError, of } from 'rxjs';
 import { DestinoViajeComponent } from '../destino-viaje/destino-viaje';
 import { DestinoForm } from '../destino-form/destino-form';
 import { DestinoViaje as DestinoViajeModel } from '../models/destino-viaje.model';
@@ -13,6 +13,8 @@ import {
   votarPositivo
 } from '../store/destinos.actions';
 import { DestinosState } from '../store/destinos.reducer';
+import { DestinosStorageBase } from '../services/destinos-api.service';
+import { DestinosDbService } from '../services/destinos-db.service';
 
 @Component({
   selector: 'app-lista-destinos',
@@ -23,6 +25,8 @@ import { DestinosState } from '../store/destinos.reducer';
 })
 export class ListaDestinos {
   private store = inject(Store<{ destinos: DestinosState }>);
+  private storageService = inject(DestinosStorageBase);
+  private dbService = inject(DestinosDbService);
 
   destinos$: Observable<DestinoViajeModel[]> = this.store.select(
     (state) => state.destinos.items
@@ -30,7 +34,18 @@ export class ListaDestinos {
   destinoSeleccionado: DestinoViajeModel | null = null;
 
   agregado(d: DestinoViajeModel): void {
-    this.store.dispatch(agregarDestino({ destino: d }));
+    // Envía POST al servidor Express; al responder 201 despacha agregarDestinoExito y guarda en Dexie
+    this.storageService
+      .crearDestino(d)
+      .pipe(
+        catchError(() => {
+          // Respaldo offline si el servidor Express no está encendido
+          this.store.dispatch(agregarDestino({ destino: d }));
+          void this.dbService.guardarDestinoAsync(d);
+          return of(d);
+        })
+      )
+      .subscribe();
   }
 
   borrar(indice: number): void {

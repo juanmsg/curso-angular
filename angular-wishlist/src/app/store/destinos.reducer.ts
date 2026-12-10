@@ -2,6 +2,8 @@ import { createReducer, on } from '@ngrx/store';
 import { DestinoViaje } from '../models/destino-viaje.model';
 import {
   agregarDestino,
+  agregarDestinoExito,
+  cargarDestinosExito,
   eliminarDestino,
   resetearVotos,
   votarNegativo,
@@ -25,7 +27,16 @@ export const initialDestinosState: DestinosState = {
 
 export const destinosReducer = createReducer(
   initialDestinosState,
+  on(cargarDestinosExito, (state, { destinos }) => ({
+    ...state,
+    items: destinos.length > 0 ? destinos : state.items,
+    cargados: true
+  })),
   on(agregarDestino, (state, { destino }) => ({
+    ...state,
+    items: [...state.items, destino]
+  })),
+  on(agregarDestinoExito, (state, { destino }) => ({
     ...state,
     items: [...state.items, destino]
   })),
@@ -37,7 +48,7 @@ export const destinosReducer = createReducer(
     ...state,
     items: state.items.map((item, i) =>
       i === indice
-        ? new DestinoViaje(item.nombre, item.imagenUrl, item.votos + 1)
+        ? new DestinoViaje(item.nombre, item.imagenUrl, item.votos + 1, item.id)
         : item
     )
   })),
@@ -45,14 +56,14 @@ export const destinosReducer = createReducer(
     ...state,
     items: state.items.map((item, i) =>
       i === indice
-        ? new DestinoViaje(item.nombre, item.imagenUrl, item.votos - 1)
+        ? new DestinoViaje(item.nombre, item.imagenUrl, item.votos - 1, item.id)
         : item
     )
   })),
   on(resetearVotos, (state) => ({
     ...state,
     items: state.items.map(
-      (item) => new DestinoViaje(item.nombre, item.imagenUrl, 0)
+      (item) => new DestinoViaje(item.nombre, item.imagenUrl, 0, item.id)
     )
   }))
 );

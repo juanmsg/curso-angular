@@ -1,0 +1,6 @@
+<section>
+  <h2>Iniciar sesión</h2>
+  <p>Estado actual: {{ auth.estaLogueado() ? 'Conectado' : 'Sin sesión' }}</p>
+  <button type="button" (click)="iniciarSesion()">Ingresar</button>
+  <button type="button" (click)="cerrarSesion()">Cerrar sesión</button>
+</section>
