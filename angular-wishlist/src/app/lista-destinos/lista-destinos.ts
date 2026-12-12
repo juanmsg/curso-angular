@@ -2,9 +2,11 @@ import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Store } from '@ngrx/store';
 import { Observable, catchError, of } from 'rxjs';
+import { MapComponent, MarkerComponent, PopupComponent } from 'ngx-mapbox-gl';
 import { DestinoViajeComponent } from '../destino-viaje/destino-viaje';
 import { DestinoForm } from '../destino-form/destino-form';
 import { DestinoViaje as DestinoViajeModel } from '../models/destino-viaje.model';
+import { TrackClickDirective } from '../directives/track-click.directive';
 import {
   agregarDestino,
   eliminarDestino,
@@ -19,7 +21,15 @@ import { DestinosDbService } from '../services/destinos-db.service';
 @Component({
   selector: 'app-lista-destinos',
   standalone: true,
-  imports: [CommonModule, DestinoViajeComponent, DestinoForm],
+  imports: [
+    CommonModule,
+    DestinoViajeComponent,
+    DestinoForm,
+    MapComponent,
+    MarkerComponent,
+    PopupComponent,
+    TrackClickDirective
+  ],
   templateUrl: './lista-destinos.html',
   styleUrl: './lista-destinos.css'
 })
@@ -31,15 +41,19 @@ export class ListaDestinos {
   destinos$: Observable<DestinoViajeModel[]> = this.store.select(
     (state) => state.destinos.items
   );
+  trackingEntries$: Observable<[string, number][]> = this.store.select(
+    (state) => Object.entries(state.destinos.trackingCounts ?? {})
+  );
   destinoSeleccionado: DestinoViajeModel | null = null;
 
+  coordenadasMapa: [number, number] = [-76.532, 3.4516];
+  mostrarMensajeMapa = false;
+
   agregado(d: DestinoViajeModel): void {
-    // Envía POST al servidor Express; al responder 201 despacha agregarDestinoExito y guarda en Dexie
     this.storageService
       .crearDestino(d)
       .pipe(
         catchError(() => {
-          // Respaldo offline si el servidor Express no está encendido
           this.store.dispatch(agregarDestino({ destino: d }));
           void this.dbService.guardarDestinoAsync(d);
           return of(d);
@@ -66,5 +80,9 @@ export class ListaDestinos {
 
   elegido(d: DestinoViajeModel): void {
     this.destinoSeleccionado = d;
+  }
+
+  alternarMensajeMapa(): void {
+    this.mostrarMensajeMapa = !this.mostrarMensajeMapa;
   }
 }

@@ -9,6 +9,7 @@ import { provideRouter } from '@angular/router';
 import { provideStore, Store } from '@ngrx/store';
 import { provideEffects } from '@ngrx/effects';
 import { provideStoreDevtools } from '@ngrx/store-devtools';
+import { provideMapboxGL } from 'ngx-mapbox-gl';
 import { catchError, firstValueFrom, of } from 'rxjs';
 
 import { routes } from './app.routes';
@@ -51,6 +52,7 @@ export const appConfig: ApplicationConfig = {
     provideStore({ destinos: destinosReducer }),
     provideEffects([DestinosEffects]),
     provideStoreDevtools({ maxAge: 25 }),
+    provideMapboxGL({ accessToken: '' }),
 
     // Consigna 4: InjectionToken con useValue
     {

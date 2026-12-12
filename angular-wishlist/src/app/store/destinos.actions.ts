@@ -1,21 +1,19 @@
 import { createAction, props } from '@ngrx/store';
 import { DestinoViaje } from '../models/destino-viaje.model';
 
-export const cargarDestinos = createAction('[Destinos] Cargar Destinos');
-
-export const cargarDestinosExito = createAction(
-  '[Destinos] Cargar Destinos Exito',
-  props<{ destinos: DestinoViaje[] }>()
-);
-
 export const agregarDestino = createAction(
   '[Destinos] Agregar Destino',
   props<{ destino: DestinoViaje }>()
 );
 
 export const agregarDestinoExito = createAction(
-  '[Destinos] Agregar Destino Exito (API)',
+  '[Destinos] Agregar Destino Exito',
   props<{ destino: DestinoViaje }>()
+);
+
+export const cargarDestinosExito = createAction(
+  '[Destinos] Cargar Destinos Exito',
+  props<{ destinos: DestinoViaje[] }>()
 );
 
 export const eliminarDestino = createAction(
@@ -34,3 +32,8 @@ export const votarNegativo = createAction(
 );
 
 export const resetearVotos = createAction('[Destinos] Resetear Votos');
+
+export const registrarTrackingTag = createAction(
+  '[Tracking] Registrar Tracking Tag',
+  props<{ tags: string[] }>()
+);
